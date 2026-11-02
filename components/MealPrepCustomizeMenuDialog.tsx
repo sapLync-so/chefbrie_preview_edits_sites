@@ -126,7 +126,7 @@ export function MealPrepCustomizeMenuCallout({ intake }: MealPrepCustomizeMenuDi
             Customize menu
           </button>
         </Dialog.Trigger>
-        , and Bri will reach out to talk further.
+        , and Brie will reach out to talk further.
       </div>
 
       <Dialog.Portal>
@@ -141,7 +141,7 @@ export function MealPrepCustomizeMenuCallout({ intake }: MealPrepCustomizeMenuDi
             <div>
               <Dialog.Title className="font-serif text-2xl font-light text-ink">Customize your menu</Dialog.Title>
               <Dialog.Description className="mt-2 font-sans text-sm leading-relaxed text-ink/65">
-                Tell Bri what you&apos;d prefer — simpler plates, different proteins, or anything off the rotation.
+                Tell Brie what you&apos;d prefer — simpler plates, different proteins, or anything off the rotation.
               </Dialog.Description>
             </div>
             <Dialog.Close asChild>
@@ -158,7 +158,7 @@ export function MealPrepCustomizeMenuCallout({ intake }: MealPrepCustomizeMenuDi
           {status === "sent" || status === "mailto" ? (
             <div className="space-y-4 font-sans text-sm text-ink/75">
               {status === "sent" ? (
-                <p className="text-gold">Thank you — Bri received your custom menu request and will be in touch soon.</p>
+                <p className="text-gold">Thank you — Brie received your custom menu request and will be in touch soon.</p>
               ) : (
                 <p>
                   The server is not configured for this preview, so your email app opened with your message ready to

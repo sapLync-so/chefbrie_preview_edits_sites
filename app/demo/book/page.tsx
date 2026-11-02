@@ -13,7 +13,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { mealPrepMenu, mealPrepRotationLabel } from "@/data/menus";
+import { mealPrepMenu, mealPrepWeekRangeLabel } from "@/data/menus";
 import { formatMealPrepPrice } from "@/lib/menu-utils";
 import { isMealPrepIntakeComplete, MEAL_PREP_INTAKE_COPY, type MealPrepIntakeData } from "@/lib/meal-prep-intake";
 import { buildMailtoFromContact, buildMailtoUrl, submitContact } from "@/lib/inquiry";
@@ -55,76 +55,122 @@ type MealPrepWeek = (typeof mealPrepMenu.weeks)[number];
 
 type WeekQuantities = Record<string, number>;
 
-function MealPrepWeekQuantityGrid({
-  weeks,
-  quantities,
+function MealPrepMealQuantityRow({
+  serviceLabel,
+  weekRangeLabel,
+  meal,
+  qty,
   onChangeQuantity,
-  getMeal,
+}: {
+  serviceLabel: "Breakfast" | "Dinner";
+  weekRangeLabel: string;
+  meal: { name: string; price: number };
+  qty: number;
+  onChangeQuantity: (next: number) => void;
+}) {
+  const lineTotal = qty * meal.price;
+  return (
+    <div
+      className={cn(
+        "rounded-md border p-3 transition-colors",
+        qty > 0 ? "border-gold/50 bg-gold/5" : "border-border/80 bg-bg"
+      )}
+    >
+      <p className="font-sans text-[10px] uppercase tracking-[0.15em] text-ink/45">{serviceLabel}</p>
+      <p className="mt-1 font-sans text-xs leading-snug text-ink/85 md:text-sm">{meal.name}</p>
+      <p className="mt-1 font-sans text-xs tabular-nums text-ink/55">{formatMealPrepPrice(meal.price)} each</p>
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-3">
+        <span className="font-sans text-[10px] uppercase tracking-[0.12em] text-ink/45">Qty</span>
+        <div className="flex items-center gap-1">
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="h-9 w-9 shrink-0 border-border bg-bg-elevated"
+            aria-label={`Decrease ${serviceLabel} quantity for week of ${weekRangeLabel}`}
+            disabled={qty <= 0}
+            onClick={() => onChangeQuantity(qty - 1)}
+          >
+            <Minus className="h-4 w-4" aria-hidden />
+          </Button>
+          <span className="min-w-[2rem] text-center font-sans text-sm tabular-nums text-ink" aria-live="polite">
+            {qty}
+          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="h-9 w-9 shrink-0 border-border bg-bg-elevated"
+            aria-label={`Increase ${serviceLabel} quantity for week of ${weekRangeLabel}`}
+            onClick={() => onChangeQuantity(qty + 1)}
+          >
+            <Plus className="h-4 w-4" aria-hidden />
+          </Button>
+        </div>
+      </div>
+      {qty > 0 ? (
+        <p className="mt-2 text-right font-sans text-xs tabular-nums text-gold">{formatMealPrepPrice(lineTotal)}</p>
+      ) : null}
+    </div>
+  );
+}
+
+function MealPrepWeekOrderSections({
+  weeks,
+  breakfastEnabled,
+  dinnerEnabled,
+  breakfastQuantities,
+  dinnerQuantities,
+  onBreakfastQuantity,
+  onDinnerQuantity,
 }: {
   weeks: MealPrepWeek[];
-  quantities: WeekQuantities;
-  onChangeQuantity: (weekId: string, next: number) => void;
-  getMeal: (week: MealPrepWeek) => { name: string; price: number };
+  breakfastEnabled: boolean;
+  dinnerEnabled: boolean;
+  breakfastQuantities: WeekQuantities;
+  dinnerQuantities: WeekQuantities;
+  onBreakfastQuantity: (weekId: string, next: number) => void;
+  onDinnerQuantity: (weekId: string, next: number) => void;
 }) {
   return (
-    <div className="grid w-full min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
-      {weeks.map((week, index) => {
-        const meal = getMeal(week);
-        const qty = quantities[week.id] ?? 0;
-        const lineTotal = qty * meal.price;
+    <div className="space-y-5">
+      {weeks.map((week) => {
+        const weekRangeLabel = mealPrepWeekRangeLabel(week);
+        const breakfastQty = breakfastQuantities[week.id] ?? 0;
+        const dinnerQty = dinnerQuantities[week.id] ?? 0;
+        const weekActive = breakfastQty > 0 || dinnerQty > 0;
         return (
-          <div
+          <section
             key={week.id}
             className={cn(
-              "box-border flex h-full min-w-0 flex-col rounded-md border p-3 transition-colors",
-              qty > 0 ? "border-gold bg-gold/10" : "border-border"
+              "rounded-lg border p-4 transition-colors md:p-5",
+              weekActive ? "border-gold/40 bg-bg" : "border-border bg-bg/50"
             )}
           >
-            <span className="font-sans text-[10px] uppercase leading-tight tracking-[0.12em] text-gold">
-              {mealPrepRotationLabel(index)}
-            </span>
-            <span className="mt-2 flex-1 font-sans text-xs leading-snug text-ink/85 md:text-sm">{meal.name}</span>
-            <span className="mt-2 font-sans text-xs tabular-nums text-ink/55">
-              {formatMealPrepPrice(meal.price)} each
-            </span>
-            <div className="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-3">
-              <span className="font-sans text-[10px] uppercase tracking-[0.12em] text-ink/45">Qty</span>
-              <div className="flex items-center gap-1">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  className="h-9 w-9 shrink-0 border-border bg-bg-elevated"
-                  aria-label={`Decrease ${mealPrepRotationLabel(index)} quantity`}
-                  disabled={qty <= 0}
-                  onClick={() => onChangeQuantity(week.id, qty - 1)}
-                >
-                  <Minus className="h-4 w-4" aria-hidden />
-                </Button>
-                <span
-                  className="min-w-[2rem] text-center font-sans text-sm tabular-nums text-ink"
-                  aria-live="polite"
-                >
-                  {qty}
-                </span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="icon"
-                  className="h-9 w-9 shrink-0 border-border bg-bg-elevated"
-                  aria-label={`Increase ${mealPrepRotationLabel(index)} quantity`}
-                  onClick={() => onChangeQuantity(week.id, qty + 1)}
-                >
-                  <Plus className="h-4 w-4" aria-hidden />
-                </Button>
-              </div>
+            <h3 className="border-b border-border/70 pb-3 font-sans text-sm font-medium tracking-[0.02em] text-gold">
+              {weekRangeLabel}
+            </h3>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {breakfastEnabled ? (
+                <MealPrepMealQuantityRow
+                  serviceLabel="Breakfast"
+                  weekRangeLabel={weekRangeLabel}
+                  meal={week.breakfast}
+                  qty={breakfastQty}
+                  onChangeQuantity={(next) => onBreakfastQuantity(week.id, next)}
+                />
+              ) : null}
+              {dinnerEnabled ? (
+                <MealPrepMealQuantityRow
+                  serviceLabel="Dinner"
+                  weekRangeLabel={weekRangeLabel}
+                  meal={week.dinner}
+                  qty={dinnerQty}
+                  onChangeQuantity={(next) => onDinnerQuantity(week.id, next)}
+                />
+              ) : null}
             </div>
-            {qty > 0 ? (
-              <p className="mt-2 text-right font-sans text-xs tabular-nums text-gold">
-                {formatMealPrepPrice(lineTotal)}
-              </p>
-            ) : null}
-          </div>
+          </section>
         );
       })}
     </div>
@@ -217,14 +263,14 @@ function DemoBookContent() {
 
   const lineItems = useMemo(() => {
     const items: { key: string; label: string; detail: string; quantity: number; price: number }[] = [];
-    weeks.forEach((w, index) => {
-      const rotation = mealPrepRotationLabel(index);
+    weeks.forEach((w) => {
+      const weekRange = mealPrepWeekRangeLabel(w);
       if (breakfastServiceEnabled) {
         const qty = breakfastQuantities[w.id] ?? 0;
         if (qty > 0) {
           items.push({
             key: `${w.id}-breakfast`,
-            label: `${rotation}, Breakfast`,
+            label: `${weekRange}, Breakfast`,
             detail: w.breakfast.name,
             quantity: qty,
             price: qty * w.breakfast.price,
@@ -236,7 +282,7 @@ function DemoBookContent() {
         if (qty > 0) {
           items.push({
             key: `${w.id}-dinner`,
-            label: `${rotation}, Dinner`,
+            label: `${weekRange}, Dinner`,
             detail: w.dinner.name,
             quantity: qty,
             price: qty * w.dinner.price,
@@ -304,12 +350,12 @@ function DemoBookContent() {
           signatureDate: intake.signatureDate,
           signatureDataUrl: intake.signatureDataUrl,
           selectedWeeks: weeks
-            .map((w, index) => {
+            .map((w) => {
               const bQty = breakfastServiceEnabled ? (breakfastQuantities[w.id] ?? 0) : 0;
               const dQty = dinnerServiceEnabled ? (dinnerQuantities[w.id] ?? 0) : 0;
               if (bQty <= 0 && dQty <= 0) return null;
               return {
-                rotationLabel: mealPrepRotationLabel(index),
+                rotationLabel: mealPrepWeekRangeLabel(w),
                 ...(bQty > 0
                   ? {
                       breakfast: w.breakfast.name,
@@ -438,59 +484,52 @@ function DemoBookContent() {
                 non-refundable (see intake form).
               </p>
 
-              <section className="w-full min-w-0 space-y-4 rounded-lg border border-border bg-bg p-4 md:p-5">
-                <MealPrepServiceHeader
-                  title="Breakfast"
-                  enabled={breakfastServiceEnabled}
-                  onToggle={toggleBreakfastService}
-                  selectLabel="Select Breakfast"
-                  deselectLabel="Deselect Breakfast"
-                />
-                {breakfastServiceEnabled ? (
-                  <>
-                    <MealPrepWeekQuantityGrid
-                      weeks={weeks}
-                      quantities={breakfastQuantities}
-                      onChangeQuantity={(weekId, next) => setMealQuantity("breakfast", weekId, next)}
-                      getMeal={(week) => week.breakfast}
-                    />
-                    <p className="font-sans text-xs tabular-nums text-ink/55">
-                      Breakfast subtotal (estimated): {formatMealPrepPrice(breakfastSubtotal)}
-                    </p>
-                  </>
+              <section className="w-full min-w-0 space-y-6 rounded-lg border border-border bg-bg p-4 md:p-5">
+                <div className="grid gap-6 sm:grid-cols-2">
+                  <MealPrepServiceHeader
+                    title="Breakfast"
+                    enabled={breakfastServiceEnabled}
+                    onToggle={toggleBreakfastService}
+                    selectLabel="Select Breakfast"
+                    deselectLabel="Deselect Breakfast"
+                  />
+                  <MealPrepServiceHeader
+                    title="Dinner"
+                    enabled={dinnerServiceEnabled}
+                    onToggle={toggleDinnerService}
+                    selectLabel="Select Dinner"
+                    deselectLabel="Deselect Dinner"
+                  />
+                </div>
+
+                {!breakfastServiceEnabled && !dinnerServiceEnabled ? (
+                  <p className="font-sans text-sm text-ink/45">Select at least one service to choose meals by week.</p>
                 ) : (
-                  <p className="font-sans text-sm text-ink/45">Breakfast is not included in this order.</p>
+                  <>
+                    <MealPrepWeekOrderSections
+                      weeks={weeks}
+                      breakfastEnabled={breakfastServiceEnabled}
+                      dinnerEnabled={dinnerServiceEnabled}
+                      breakfastQuantities={breakfastQuantities}
+                      dinnerQuantities={dinnerQuantities}
+                      onBreakfastQuantity={(weekId, next) => setMealQuantity("breakfast", weekId, next)}
+                      onDinnerQuantity={(weekId, next) => setMealQuantity("dinner", weekId, next)}
+                    />
+                    <div className="space-y-1 border-t border-border/60 pt-4 font-sans text-xs tabular-nums text-ink/55">
+                      {breakfastServiceEnabled ? (
+                        <p>Breakfast subtotal (estimated): {formatMealPrepPrice(breakfastSubtotal)}</p>
+                      ) : (
+                        <p className="text-ink/45">Breakfast is not included in this order.</p>
+                      )}
+                      {dinnerServiceEnabled ? (
+                        <p>Dinner subtotal (estimated): {formatMealPrepPrice(dinnerSubtotal)}</p>
+                      ) : (
+                        <p className="text-ink/45">Dinner is not included in this order.</p>
+                      )}
+                    </div>
+                  </>
                 )}
               </section>
-
-              <section className="w-full min-w-0 space-y-4 rounded-lg border border-border bg-bg p-4 md:p-5">
-                <MealPrepServiceHeader
-                  title="Dinner"
-                  enabled={dinnerServiceEnabled}
-                  onToggle={toggleDinnerService}
-                  selectLabel="Select Dinner"
-                  deselectLabel="Deselect Dinner"
-                />
-                {dinnerServiceEnabled ? (
-                  <>
-                    <MealPrepWeekQuantityGrid
-                      weeks={weeks}
-                      quantities={dinnerQuantities}
-                      onChangeQuantity={(weekId, next) => setMealQuantity("dinner", weekId, next)}
-                      getMeal={(week) => week.dinner}
-                    />
-                    <p className="font-sans text-xs tabular-nums text-ink/55">
-                      Dinner subtotal (estimated): {formatMealPrepPrice(dinnerSubtotal)}
-                    </p>
-                  </>
-                ) : (
-                  <p className="font-sans text-sm text-ink/45">Dinner is not included in this order.</p>
-                )}
-              </section>
-
-              {!breakfastServiceEnabled && !dinnerServiceEnabled ? (
-                <p className="font-sans text-sm text-ink/55">Select at least one service to continue.</p>
-              ) : null}
 
               {(breakfastServiceEnabled || dinnerServiceEnabled) && lineItems.length > 0 && !meetsOrderMinimum(subtotal) ? (
                 <p

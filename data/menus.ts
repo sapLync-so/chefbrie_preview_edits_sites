@@ -1,5 +1,7 @@
 export type MealPrepWeek = {
   id: string;
+  /** Pickup Sunday (YYYY-MM-DD). Week heading uses the Sun–Sat range ending on this date. */
+  pickupSunday: string;
   breakfast: { name: string; price: number };
   dinner: { name: string; price: number };
 };
@@ -25,16 +27,19 @@ export const mealPrepMenu = {
   weeks: [
     {
       id: "rotation-1",
+      pickupSunday: "2025-10-18",
       breakfast: { name: "Pancakes, turkey sausage & fruit", price: 15 },
       dinner: { name: "BBQ chicken, corn maque choux & tossed salad", price: 25 },
     },
     {
       id: "rotation-2",
+      pickupSunday: "2025-10-25",
       breakfast: { name: "Cinnamon roll overnight oats", price: 8 },
       dinner: { name: "Salisbury steak, mashed potatoes & string beans", price: 25 },
     },
     {
       id: "rotation-3",
+      pickupSunday: "2025-11-01",
       breakfast: {
         name: "Breakfast burrito. Eggs, turkey sausage & potatoes with sour cream, guacamole & salsa",
         price: 15,
@@ -46,16 +51,19 @@ export const mealPrepMenu = {
     },
     {
       id: "rotation-4",
+      pickupSunday: "2025-11-08",
       breakfast: { name: "Greek yogurt, granola & bananas Foster", price: 8 },
       dinner: { name: "Crispy honey chicken, mac and cheese & collard greens", price: 28 },
     },
     {
       id: "rotation-5",
+      pickupSunday: "2025-11-09",
       breakfast: { name: "Marinated fruit", price: 5 },
       dinner: { name: "Butter chicken, basmati rice & vegetable samosas", price: 28 },
     },
     {
       id: "rotation-6",
+      pickupSunday: "2025-11-16",
       breakfast: { name: "Vegetable frittata & toast", price: 8 },
       dinner: {
         name: "Jerk chicken, rice, caramelized plantain, avocado, pico & charred scallion sauce",
@@ -174,7 +182,27 @@ export const cateringMenu = {
     "Custom items and additional selections are available upon request and can be priced accordingly.",
 };
 
-/** Display label for a meal prep rotation (no calendar dates). */
+const mealPrepWeekDayFormat = new Intl.DateTimeFormat("en-US", {
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
+function parsePickupSunday(isoDate: string): Date {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+
+/** Sun–Sat range ending on the week’s pickup Sunday. */
+export function mealPrepWeekRangeLabel(week: MealPrepWeek): string {
+  const end = parsePickupSunday(week.pickupSunday);
+  const start = new Date(end);
+  start.setUTCDate(start.getUTCDate() - 6);
+  return `${mealPrepWeekDayFormat.format(start)} – ${mealPrepWeekDayFormat.format(end)}`;
+}
+
+/** Week heading for summaries and menu cards (by rotation index). */
 export function mealPrepRotationLabel(index: number): string {
-  return `Weekly menu ${index + 1}`;
+  const week = mealPrepMenu.weeks[index];
+  return week ? mealPrepWeekRangeLabel(week) : `Week ${index + 1}`;
 }
