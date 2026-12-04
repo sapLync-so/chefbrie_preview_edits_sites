@@ -4,7 +4,8 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { Reveal } from "@/components/motion/Reveal";
-import { homeGalleryImages } from "@/data/gallery";
+import { focalForHomeGalleryImage, homeGalleryImages } from "@/data/gallery";
+import { focalCoverStyle } from "@/lib/media-focal-points";
 import { cn } from "@/lib/utils";
 
 export function HomeGallery() {
@@ -15,6 +16,7 @@ export function HomeGallery() {
   const goNext = () => setGalleryIndex((i) => (i === count - 1 ? 0 : i + 1));
 
   const current = homeGalleryImages[galleryIndex];
+  const currentFocal = focalForHomeGalleryImage(current);
 
   return (
     <section id="gallery" className="scroll-mt-28 bg-bg-muted px-5 py-section">
@@ -31,8 +33,8 @@ export function HomeGallery() {
                 alt={`Chef Brie gallery image ${galleryIndex + 1}`}
                 fill
                 sizes="(max-width: 768px) 100vw, 1152px"
-                className="object-cover"
-                style={{ objectPosition: current.objectPosition ?? "center" }}
+                className="focal-cover object-cover"
+                style={focalCoverStyle(currentFocal)}
               />
             </div>
             <button
@@ -79,7 +81,9 @@ export function HomeGallery() {
           </div>
           <div className="mt-4 overflow-x-auto pb-2">
             <div className="grid min-w-max grid-flow-col auto-cols-[92px] gap-3">
-              {homeGalleryImages.map((img, i) => (
+              {homeGalleryImages.map((img, i) => {
+                const thumbFocal = focalForHomeGalleryImage(img);
+                return (
                 <button
                   key={img.file}
                   type="button"
@@ -97,12 +101,13 @@ export function HomeGallery() {
                       alt=""
                       fill
                       sizes="92px"
-                      className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
-                      style={{ objectPosition: img.objectPosition ?? "center" }}
+                      className="focal-cover object-cover transition-transform duration-300 motion-safe:group-hover:scale-105"
+                      style={focalCoverStyle(thumbFocal)}
                     />
                   </div>
                 </button>
-              ))}
+              );
+              })}
             </div>
           </div>
         </Reveal>

@@ -75,3 +75,27 @@
   background-color: rgb(var(--color-gold));
   color: rgb(var(--color-bg));
 }
+
+@layer utilities {
+  /* Per-breakpoint object-position via --focal-pos-mobile / --focal-pos-desktop */
+  .focal-cover {
+    object-position: var(--focal-pos-mobile, center);
+  }
+
+  @media (min-width: 1024px) {
+    .focal-cover {
+      object-position: var(--focal-pos-desktop, var(--focal-pos-mobile, center));
+    }
+  }
+
+  /* Hero reel: desktop center framing + slight zoom to hide any residual letterbox */
+  .hero-reel-cover {
+    object-position: var(--focal-pos-mobile, center);
+  }
+
+  @media (min-width: 1024px) {
+    .hero-reel-cover {
+      object-position: var(--focal-pos-desktop, center);
+    }
+  }
+}

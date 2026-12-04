@@ -1,12 +1,12 @@
-import Image from "next/image";
 import { ImageCarousel } from "@/components/ImageCarousel";
 import { Reveal } from "@/components/motion/Reveal";
 import { PageShell } from "@/components/PageShell";
 import { ServiceCta } from "@/components/ServiceCta";
-import { Button } from "@/components/ui/button";
+import { InquiryDialog } from "@/components/InquiryDialog";
+import { FocalCoverImage } from "@/components/FocalCoverImage";
 import { supperClubGallerySlides } from "@/data/gallery";
+import { focalCoverStyle, focalForGalleryFile, heroSupperClubReelFocal } from "@/lib/media-focal-points";
 import type { Metadata } from "next";
-import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Brie's Supper Club | Chef Brie",
@@ -18,17 +18,18 @@ export default function SupperClubPage() {
   return (
     <PageShell>
       <section className="relative flex min-h-[85vh] items-end overflow-hidden">
-        <div className="absolute inset-0 bg-bg">
+        <div className="absolute inset-0 overflow-hidden bg-bg">
           <video
-            className="h-full w-full object-cover opacity-95 motion-reduce:opacity-100"
+            className="hero-reel-cover h-full w-full object-cover opacity-95 motion-reduce:opacity-100"
+            style={focalCoverStyle(heroSupperClubReelFocal)}
             autoPlay
             muted
             loop
             playsInline
-            poster="/videos/supper-club-poster.jpg"
+            poster="/videos/supper-club-poster-cropped.jpg"
             preload="metadata"
           >
-            <source src="/videos/supper-club-reel.mp4" type="video/mp4" />
+            <source src="/videos/supper-club-reel-cropped.mp4" type="video/mp4" />
           </video>
           <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/55 to-bg/25" />
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgb(13_13_13/0.5)_100%)]" />
@@ -42,9 +43,27 @@ export default function SupperClubPage() {
             <p className="mt-4 max-w-xl font-sans text-lg font-light text-ink/80">
               Multiple courses. A breathtaking venue. People, plates, and atmosphere woven into one unforgettable evening.
             </p>
-            <Button asChild className="mt-8">
-              <Link href="/demo/book">Join the waitlist (demo)</Link>
-            </Button>
+            <InquiryDialog
+              triggerLabel="Artist application"
+              triggerVariant="default"
+              triggerClassName="mt-8"
+              title="Artist application"
+              description="Apply to showcase your work at an upcoming Brie's Supper Club evening."
+              formType="supper-club-artist"
+              fields={[
+                { id: "artistName", label: "Artist name", required: true },
+                { id: "medium", label: "Medium", required: true, placeholder: "Painting, photography, music…" },
+                { id: "location", label: "Location", required: true },
+                { id: "contact", label: "Contact info (email / phone)", required: true },
+                {
+                  id: "whyJoin",
+                  label: "Why do you want to join?",
+                  type: "textarea",
+                  required: true,
+                  rows: 4,
+                },
+              ]}
+            />
           </Reveal>
         </div>
       </section>
@@ -75,12 +94,12 @@ export default function SupperClubPage() {
       <article className="mx-auto max-w-3xl px-5 py-20">
         <Reveal>
           <div className="relative mb-12 aspect-[21/9] overflow-hidden rounded-lg border border-border shadow-soft">
-            <Image
+            <FocalCoverImage
               src="/images/chef-brie-gallery/IMG_4453.jpg"
               alt="Shared table at a Chef Brie supper club evening"
               fill
               sizes="768px"
-              className="object-cover"
+              focal={focalForGalleryFile("IMG_4453.jpg")}
             />
           </div>
           <div className="space-y-6 font-sans text-base font-light leading-relaxed text-ink/75">
@@ -98,7 +117,7 @@ export default function SupperClubPage() {
               place through the inquiry form and note &ldquo;Supper Club&rdquo; so Brie can share the next experience with you.
             </p>
           </div>
-          <ServiceCta service="tasting-popup" primaryLabel="Reserve / Join Waitlist" />
+          <ServiceCta service="tasting-popup" primaryLabel="Artist application" inquiryMode="artist" />
         </Reveal>
       </article>
     </PageShell>
