@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { GallerySlide } from "@/data/gallery";
+import { focalForSlide, type GallerySlide } from "@/data/gallery";
+import { focalCoverStyle } from "@/lib/media-focal-points";
 import { cn } from "@/lib/utils";
 
 type ImageCarouselProps = {
@@ -102,7 +103,9 @@ export function ImageCarousel({
         onTouchEnd={onTouchEnd}
       >
         <div className={cn("relative w-full", aspect)}>
-          {slides.map((slide, i) => (
+          {slides.map((slide, i) => {
+            const slideFocal = focalForSlide(slide);
+            return (
             <div
               key={slide.src}
               className={cn(
@@ -118,10 +121,10 @@ export function ImageCarousel({
                 fill
                 sizes="(max-width: 768px) 100vw, 1152px"
                 className={cn(
-                  "object-cover",
+                  "focal-cover object-cover",
                   cinematic && i === index && !reduceMotion && "motion-safe:scale-[1.02] motion-safe:duration-[9000ms]"
                 )}
-                style={{ objectPosition: slide.objectPosition ?? "center" }}
+                style={focalCoverStyle(slideFocal)}
                 priority={i === 0}
               />
               {cinematic && (
@@ -131,7 +134,8 @@ export function ImageCarousel({
                 />
               )}
             </div>
-          ))}
+          );
+          })}
         </div>
 
         {count > 1 && (

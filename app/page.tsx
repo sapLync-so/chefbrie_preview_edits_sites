@@ -15,7 +15,9 @@ import { SiteNav } from "@/components/SiteNav";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { mealPrepMenu } from "@/data/menus";
+import { FocalCoverImage } from "@/components/FocalCoverImage";
 import { formatMealPrepPrice } from "@/lib/menu-utils";
+import { focalForGalleryFile, focalForServiceCardImage } from "@/lib/media-focal-points";
 
 const services = [
   {
@@ -51,7 +53,7 @@ const services = [
     description:
       "Brie's supper club is an immersive restaurant quality experience including multiple courses. She picks a breathtaking venue to host her guests for an unforgettable meal. Some chefs pair wine with their dishes — Chef Brie pairs people, plates, and atmosphere into one unforgettable evening.",
     details: [] as string[],
-    image: "/videos/supper-club-poster.jpg",
+    image: "/videos/supper-club-poster-cropped.jpg",
   },
 ];
 
@@ -173,12 +175,13 @@ export default function ChefBrieHome() {
               <Reveal key={service.title} delay={i * 0.08}>
                 <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-bg-elevated shadow-glow transition-colors hover:border-gold/45">
                   <div className="relative aspect-[4/3] overflow-hidden">
-                    <Image
+                    <FocalCoverImage
                       src={service.image}
                       alt=""
                       fill
                       sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover transition-transform duration-700 motion-safe:group-hover:scale-105"
+                      focal={focalForServiceCardImage(service.image)}
+                      className="transition-transform duration-700 motion-safe:group-hover:scale-105"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-bg via-transparent to-transparent" aria-hidden />
                   </div>
@@ -249,12 +252,12 @@ export default function ChefBrieHome() {
           </Reveal>
           <Reveal delay={0.12}>
             <div className="relative aspect-square overflow-hidden rounded-lg shadow-soft md:aspect-[4/5]">
-              <Image
+              <FocalCoverImage
                 src="/images/chef-brie-gallery/IMG_4449.jpg"
                 alt="Plated dish from Chef Brie meal prep and catering"
                 fill
                 sizes="(max-width: 768px) 100vw, 480px"
-                className="object-cover"
+                focal={focalForGalleryFile("IMG_4449.jpg")}
               />
             </div>
           </Reveal>

@@ -2,16 +2,19 @@
 
 import Image from "next/image";
 import { HeroVideo } from "@/components/HeroVideo";
+import { focalCoverStyle, heroSupperClubReelFocal } from "@/lib/media-focal-points";
 
-const POSTER = "/videos/supper-club-poster.jpg";
+/** Letterbox-trimmed still; mp4 remains 406×720 — see `.hero-reel-cover` zoom on desktop. */
+const POSTER = "/videos/supper-club-poster-cropped.jpg";
+
+const heroStyle = focalCoverStyle(heroSupperClubReelFocal);
 
 /**
  * Poster uses next/image (AVIF/WebP + responsive srcset). Video plays on top when supported.
- * Source poster is 406×720 — see SETUP.md / deploy notes for recommended master resolution.
  */
 export function HeroMedia() {
   return (
-    <div className="absolute inset-0">
+    <div className="absolute inset-0 overflow-hidden">
       <Image
         src={POSTER}
         alt=""
@@ -19,9 +22,14 @@ export function HeroMedia() {
         priority
         sizes="100vw"
         quality={85}
-        className="object-cover object-center"
+        className="hero-reel-cover object-cover"
+        style={heroStyle}
       />
-      <HeroVideo className="absolute inset-0 h-full w-full object-cover object-center" poster={POSTER} />
+      <HeroVideo
+        className="hero-reel-cover absolute inset-0 h-full w-full object-cover"
+        style={heroStyle}
+        poster={POSTER}
+      />
     </div>
   );
 }

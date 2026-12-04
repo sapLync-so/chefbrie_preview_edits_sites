@@ -7,13 +7,15 @@ type HeroVideoProps = {
   poster?: string;
   src?: string;
   ariaLabel?: string;
+  style?: React.CSSProperties;
 };
 
 export function HeroVideo({
   className,
   poster = "/videos/supper-club-poster.jpg",
-  src = "/videos/supper-club-reel.mp4",
+  src = "/videos/supper-club-reel-cropped.mp4",
   ariaLabel = "Supper club atmosphere reel",
+  style,
 }: HeroVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -63,6 +65,7 @@ export function HeroVideo({
     <video
       ref={videoRef}
       className={className}
+      style={style}
       autoPlay
       muted
       loop

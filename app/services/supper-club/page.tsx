@@ -1,10 +1,11 @@
-import Image from "next/image";
 import { ImageCarousel } from "@/components/ImageCarousel";
 import { Reveal } from "@/components/motion/Reveal";
 import { PageShell } from "@/components/PageShell";
 import { ServiceCta } from "@/components/ServiceCta";
 import { InquiryDialog } from "@/components/InquiryDialog";
+import { FocalCoverImage } from "@/components/FocalCoverImage";
 import { supperClubGallerySlides } from "@/data/gallery";
+import { focalCoverStyle, focalForGalleryFile, heroSupperClubReelFocal } from "@/lib/media-focal-points";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -17,17 +18,18 @@ export default function SupperClubPage() {
   return (
     <PageShell>
       <section className="relative flex min-h-[85vh] items-end overflow-hidden">
-        <div className="absolute inset-0 bg-bg">
+        <div className="absolute inset-0 overflow-hidden bg-bg">
           <video
-            className="h-full w-full object-cover opacity-95 motion-reduce:opacity-100"
+            className="hero-reel-cover h-full w-full object-cover opacity-95 motion-reduce:opacity-100"
+            style={focalCoverStyle(heroSupperClubReelFocal)}
             autoPlay
             muted
             loop
             playsInline
-            poster="/videos/supper-club-poster.jpg"
+            poster="/videos/supper-club-poster-cropped.jpg"
             preload="metadata"
           >
-            <source src="/videos/supper-club-reel.mp4" type="video/mp4" />
+            <source src="/videos/supper-club-reel-cropped.mp4" type="video/mp4" />
           </video>
           <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/55 to-bg/25" />
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgb(13_13_13/0.5)_100%)]" />
@@ -92,12 +94,12 @@ export default function SupperClubPage() {
       <article className="mx-auto max-w-3xl px-5 py-20">
         <Reveal>
           <div className="relative mb-12 aspect-[21/9] overflow-hidden rounded-lg border border-border shadow-soft">
-            <Image
+            <FocalCoverImage
               src="/images/chef-brie-gallery/IMG_4453.jpg"
               alt="Shared table at a Chef Brie supper club evening"
               fill
               sizes="768px"
-              className="object-cover"
+              focal={focalForGalleryFile("IMG_4453.jpg")}
             />
           </div>
           <div className="space-y-6 font-sans text-base font-light leading-relaxed text-ink/75">
