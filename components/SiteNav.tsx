@@ -44,7 +44,7 @@ export function SiteNav() {
 
         <div className="flex items-center gap-2">
           <Button asChild variant="default" size="sm" className="hidden sm:inline-flex">
-            <Link href="/demo/book">Book</Link>
+            <Link href="/#contact">Book</Link>
           </Button>
 
           <Sheet open={open} onOpenChange={setOpen}>
@@ -68,7 +68,7 @@ export function SiteNav() {
                   </Link>
                 ))}
                 <Button asChild className="mt-4 w-full">
-                  <Link href="/demo/book" onClick={() => setOpen(false)}>
+                  <Link href="/#contact" onClick={() => setOpen(false)}>
                     Book an experience
                   </Link>
                 </Button>

@@ -24,6 +24,21 @@ const weekLineSchema = z
     { message: "Each week must include at least one meal" }
   );
 
+export const mealPrepIntakeSchema = z.object({
+  formType: z.literal("meal-prep-intake"),
+  company_website: honeypotField,
+  clientName: z.string().min(1).max(200),
+  emailPhone: z.string().min(3).max(320),
+  dietaryRestrictions: z.string().min(1).max(8000),
+  acknowledgmentName: z.string().min(1).max(200),
+  signatureDate: z.string().min(1).max(32),
+  signatureDataUrl: z
+    .string()
+    .min(1)
+    .max(500_000)
+    .refine((v) => v.startsWith("data:image/png;base64,"), "Invalid signature image"),
+});
+
 export const mealPrepBookingSchema = z.object({
   formType: z.literal("meal-prep-booking"),
   company_website: honeypotField,
@@ -57,6 +72,15 @@ export const mealPrepCustomMenuSchema = z.object({
   request: z.string().min(1).max(8000),
 });
 
+export const supperClubQuoteSchema = z.object({
+  formType: z.literal("supper-club-quote"),
+  company_website: honeypotField,
+  name: z.string().min(1).max(200),
+  email: z.string().email().max(320),
+  phone: z.string().max(40).optional(),
+  details: z.string().min(1).max(8000),
+});
+
 export const microCateringQuoteSchema = z.object({
   formType: z.literal("micro-catering-quote"),
   company_website: honeypotField,
@@ -74,6 +98,7 @@ export const supperClubArtistSchema = z.object({
   location: z.string().min(1).max(200),
   contact: z.string().min(3).max(320),
   whyJoin: z.string().min(1).max(8000),
+  socialMedia: z.string().max(500).optional(),
 });
 
 export const contactFormSchema = z.object({
@@ -84,6 +109,7 @@ export const contactFormSchema = z.object({
   phone: z.string().max(40).optional(),
   service: z.enum(["meal-prep", "micro-catering", "tasting-popup", "other"]).optional(),
   message: z.string().min(1).max(8000),
+  referralSource: z.string().max(500).optional(),
 });
 
 export const generalBookingSchema = z.object({
@@ -97,9 +123,11 @@ export const generalBookingSchema = z.object({
 });
 
 export const contactSubmissionSchema = z.discriminatedUnion("formType", [
+  mealPrepIntakeSchema,
   mealPrepBookingSchema,
   mealPrepCustomMenuSchema,
   microCateringQuoteSchema,
+  supperClubQuoteSchema,
   supperClubArtistSchema,
   contactFormSchema,
   generalBookingSchema,

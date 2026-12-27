@@ -23,8 +23,8 @@ export function SiteFooter() {
               {link.label}
             </Link>
           ))}
-          <Link href="/demo/book" className="transition-colors hover:text-gold">
-            Demo booking
+          <Link href="/#contact" className="transition-colors hover:text-gold">
+            Book an experience
           </Link>
         </nav>
         <div className="flex flex-col items-center justify-between gap-4 md:flex-row">

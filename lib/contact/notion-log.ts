@@ -4,10 +4,12 @@ import { formatMealPrepWeekParts, mealPrepWeekLineTotal } from "@/lib/meal-prep-
 import type { ContactRuntimeConfig } from "@/lib/contact/env";
 
 export const NOTION_FORM_TYPES = {
-  "meal-prep-booking": "Meal Prep Intake",
+  "meal-prep-intake": "Meal Prep Intake",
+  "meal-prep-booking": "Meal Prep Booking",
   "meal-prep-custom-menu": "Custom Menu Request",
   contact: "Contact",
   "micro-catering-quote": "Quote Request",
+  "supper-club-quote": "Supper Club Quote",
   "supper-club-artist": "Artist Application",
   "general-booking": "Booking",
 } as const;
@@ -25,21 +27,29 @@ function title(text: string) {
 
 function submissionTitle(submission: ContactSubmission): string {
   switch (submission.formType) {
+    case "meal-prep-intake":
     case "meal-prep-booking":
       return submission.clientName;
     case "meal-prep-custom-menu":
     case "micro-catering-quote":
+    case "supper-club-quote":
     case "contact":
       return submission.name;
     case "supper-club-artist":
       return submission.artistName;
     case "general-booking":
       return submission.name;
+    default: {
+      const _exhaustive: never = submission;
+      return _exhaustive;
+    }
   }
 }
 
 function pageBodyParagraphs(submission: ContactSubmission): string[] {
   switch (submission.formType) {
+    case "meal-prep-intake":
+      return [submission.dietaryRestrictions];
     case "meal-prep-booking":
       return [
         submission.dietaryRestrictions,
@@ -52,19 +62,22 @@ function pageBodyParagraphs(submission: ContactSubmission): string[] {
     case "meal-prep-custom-menu":
       return [`Custom menu request: ${submission.request}`, `Phone: ${submission.phone}`, `Email: ${submission.email}`];
     case "micro-catering-quote":
+    case "supper-club-quote":
       return [submission.details, submission.phone ? `Phone: ${submission.phone}` : ""].filter(Boolean);
     case "supper-club-artist":
       return [
         `Medium: ${submission.medium}`,
         `Location: ${submission.location}`,
         `Contact: ${submission.contact}`,
+        submission.socialMedia ? `Social: ${submission.socialMedia}` : "",
         submission.whyJoin,
-      ];
+      ].filter(Boolean);
     case "contact":
       return [
         submission.message,
         submission.phone ? `Phone: ${submission.phone}` : "",
         submission.service ? `Service interest: ${submission.service}` : "",
+        submission.referralSource ? `Referral: ${submission.referralSource}` : "",
       ].filter(Boolean);
     case "general-booking":
       return [
@@ -72,6 +85,10 @@ function pageBodyParagraphs(submission: ContactSubmission): string[] {
         `Preferred date: ${submission.preferredDate}`,
         submission.message ?? "",
       ].filter(Boolean);
+    default: {
+      const _exhaustive: never = submission;
+      return _exhaustive;
+    }
   }
 }
 
@@ -88,6 +105,21 @@ function notionProperties(
     "Submitted At": { date: { start: submittedAtIso } },
     "Signature Reference": rt(signatureReference),
   };
+
+  if (submission.formType === "meal-prep-intake") {
+    return {
+      ...base,
+      "Email or Phone": rt(submission.emailPhone),
+      Allergies: rt(submission.dietaryRestrictions),
+      "Acknowledgment Name": rt(submission.acknowledgmentName),
+      "Signature Date": submission.signatureDate
+        ? { date: { start: submission.signatureDate } }
+        : { date: null },
+      "Weeks Picked": rt("Hotplate ordering — intake only"),
+      Subtotal: { number: null },
+      "Payment Note": rt(""),
+    };
+  }
 
   if (submission.formType === "meal-prep-booking") {
     return {
@@ -134,7 +166,7 @@ function notionProperties(
     };
   }
 
-  if (submission.formType === "micro-catering-quote") {
+  if (submission.formType === "micro-catering-quote" || submission.formType === "supper-club-quote") {
     return {
       ...base,
       "Email or Phone": rt([submission.email, submission.phone].filter(Boolean).join(" · ")),

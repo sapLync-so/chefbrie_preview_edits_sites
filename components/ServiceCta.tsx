@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { CHEF_BRIE_HOTPLATE_URL } from "@/lib/site-metadata";
 import { InquiryDialog, type InquiryField } from "@/components/InquiryDialog";
 import type { ContactSubmitPayload } from "@/lib/inquiry";
 import type { ServiceValue } from "@/lib/booking";
@@ -34,8 +35,7 @@ export function ServiceCta({
   menuHref,
   inquiryMode,
 }: ServiceCtaProps) {
-  const bookHref =
-    service === "meal-prep" ? "/demo/book?service=meal-prep" : `/?service=${service}#contact`;
+  const bookHref = service === "meal-prep" ? "/services/meal-prep" : `/?service=${service}#contact`;
 
   return (
     <div className="mt-10 flex flex-wrap gap-4">
@@ -59,6 +59,12 @@ export function ServiceCta({
             { id: "location", label: "Location", required: true },
             { id: "contact", label: "Contact info (email / phone)", required: true },
             {
+              id: "socialMedia",
+              label: "Social media handles",
+              required: true,
+              placeholder: "@instagram, TikTok, portfolio URL…",
+            },
+            {
               id: "whyJoin",
               label: "Why do you want to join?",
               type: "textarea",
@@ -76,11 +82,17 @@ export function ServiceCta({
           <Link href={bookHref}>{primaryLabel}</Link>
         </Button>
       )}
-      {menuHref && (
+      {menuHref ? (
         <Button asChild variant="outline">
-          <Link href={menuHref}>View Menu</Link>
+          {service === "meal-prep" ? (
+            <a href={CHEF_BRIE_HOTPLATE_URL} target="_blank" rel="noopener noreferrer">
+              View Weekly Menu &amp; Order
+            </a>
+          ) : (
+            <Link href={menuHref}>View the Menu</Link>
+          )}
         </Button>
-      )}
+      ) : null}
     </div>
   );
 }

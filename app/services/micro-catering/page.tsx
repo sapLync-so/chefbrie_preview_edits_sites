@@ -35,7 +35,7 @@ export default function MicroCateringPage() {
         <ServiceCta
           service="micro-catering"
           primaryLabel="Request a Quote"
-          menuHref="/menu#catering"
+          menuHref="/menu"
           inquiryMode="quote"
         />
       </article>

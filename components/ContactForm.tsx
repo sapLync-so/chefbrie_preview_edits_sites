@@ -22,6 +22,7 @@ export function ContactForm({ defaultService = "", compact = false }: ContactFor
   const [phone, setPhone] = useState("");
   const [service, setService] = useState<ServiceValue | "">(defaultService);
   const [message, setMessage] = useState("");
+  const [referralSource, setReferralSource] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
   const formStartedAt = useFormStartedAt();
@@ -41,6 +42,7 @@ export function ContactForm({ defaultService = "", compact = false }: ContactFor
       phone: phone.trim() || undefined,
       service: service || undefined,
       message: message.trim(),
+      referralSource: referralSource.trim() || undefined,
     };
 
     const result = await submitContact(payload, { formStartedAt, turnstileToken: turnstileToken || undefined });
@@ -133,6 +135,19 @@ export function ContactForm({ defaultService = "", compact = false }: ContactFor
               </option>
             ))}
           </select>
+        </div>
+        <div>
+          <label htmlFor="contact-referral" className="mb-2 block font-sans text-xs uppercase tracking-[0.2em] text-ink/50">
+            How did you hear about us?
+          </label>
+          <input
+            id="contact-referral"
+            value={referralSource}
+            onChange={(e) => setReferralSource(e.target.value)}
+            className={fieldClass}
+            placeholder="Instagram, friend referral, event, search…"
+            autoComplete="off"
+          />
         </div>
         <div>
           <label htmlFor="contact-message" className="mb-2 block font-sans text-xs uppercase tracking-[0.2em] text-ink/50">

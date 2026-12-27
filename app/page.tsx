@@ -4,19 +4,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { HeroMedia } from "@/components/HeroMedia";
 import { ArrowRight, Sparkles } from "lucide-react";
-import { DemoBanner } from "@/components/DemoBanner";
 import { HomeGallery } from "@/components/HomeGallery";
+import { HotplateOrderButton } from "@/components/HotplateOrderButton";
 import { HomeContactSection } from "@/components/HomeContactSection";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { MobileBookBar } from "@/components/MobileBookBar";
 import { Reveal } from "@/components/motion/Reveal";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { mealPrepMenu } from "@/data/menus";
 import { FocalCoverImage } from "@/components/FocalCoverImage";
-import { formatMealPrepPrice } from "@/lib/menu-utils";
 import { focalForGalleryFile, focalForServiceCardImage } from "@/lib/media-focal-points";
 
 const services = [
@@ -57,12 +55,9 @@ const services = [
   },
 ];
 
-const featuredWeek = mealPrepMenu.weeks[0];
-
 export default function ChefBrieHome() {
   return (
     <div className="min-h-screen bg-bg text-ink">
-      <DemoBanner />
       <SiteNav />
 
       {/* Hero */}
@@ -90,7 +85,7 @@ export default function ChefBrieHome() {
                 </Link>
               </Button>
               <Button asChild variant="outline" size="lg">
-                <Link href="/demo/book">Book an experience</Link>
+                <Link href="#contact">Book an experience</Link>
               </Button>
             </div>
           </Reveal>
@@ -230,25 +225,22 @@ export default function ChefBrieHome() {
               Featured <span className="italic text-gold">meal prep</span>
             </h2>
             <p className="mt-4 font-sans text-sm text-ink/60">{mealPrepMenu.serviceNote}</p>
-            <div className="mt-8 space-y-6 font-sans text-sm">
-              <div className="rounded-md border border-border p-5">
-                <p className="text-xs uppercase tracking-[0.2em] text-gold">Breakfast</p>
-                <p className="mt-2 text-ink/85">{featuredWeek.breakfast.name}</p>
-                <Badge variant="price" className="mt-3">
-                  {formatMealPrepPrice(featuredWeek.breakfast.price)} per meal
-                </Badge>
-              </div>
-              <div className="rounded-md border border-border p-5">
-                <p className="text-xs uppercase tracking-[0.2em] text-gold">Dinner</p>
-                <p className="mt-2 text-ink/85">{featuredWeek.dinner.name}</p>
-                <Badge variant="price" className="mt-3">
-                  {formatMealPrepPrice(featuredWeek.dinner.price)} per meal
-                </Badge>
-              </div>
+            <ol className="mt-8 space-y-4 font-sans text-sm text-ink/70">
+              <li className="flex gap-3">
+                <span className="font-medium text-gold">1.</span>
+                <span>Complete the one-time meal prep intake form on the meal prep page.</span>
+              </li>
+              <li className="flex gap-3">
+                <span className="font-medium text-gold">2.</span>
+                <span>View the rotating weekly menu and place your order on Hotplate.</span>
+              </li>
+            </ol>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <Button asChild>
+                <Link href="/services/meal-prep">Start meal prep intake</Link>
+              </Button>
+              <HotplateOrderButton size="default" variant="outline" />
             </div>
-            <Button asChild className="mt-8">
-              <Link href="/menu#meal-prep">View full menu</Link>
-            </Button>
           </Reveal>
           <Reveal delay={0.12}>
             <div className="relative aspect-square overflow-hidden rounded-lg shadow-soft md:aspect-[4/5]">
@@ -289,15 +281,15 @@ export default function ChefBrieHome() {
         <Reveal className="mx-auto max-w-3xl rounded-xl border border-gold/35 bg-gradient-to-br from-gold/15 to-transparent p-10 text-center shadow-glow">
           <h2 className="text-3xl font-light md:text-4xl">Ready when you are</h2>
           <p className="mx-auto mt-4 max-w-lg font-sans text-sm leading-relaxed text-ink/65">
-            Preview the demo booking flow, or reach out directly — meal prep, micro-catering, and supper club inquiries
-            welcome.
+            Meal prep, micro-catering, brunch, and supper club inquiries welcome — send a message and Chef Brie will
+            follow up.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Button asChild size="lg">
-              <Link href="/demo/book">Start demo booking</Link>
+              <Link href="#contact">Book an experience</Link>
             </Button>
             <Button asChild variant="outline" size="lg">
-              <Link href="#contact">Contact Chef Brie</Link>
+              <Link href="/menu">View catering menu</Link>
             </Button>
           </div>
         </Reveal>

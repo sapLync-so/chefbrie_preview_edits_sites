@@ -9,7 +9,7 @@ export type MealPrepIntakeData = {
 
 export const MEAL_PREP_INTAKE_COPY = {
   notificationResponsibility:
-    "I understand that I am responsible for notifying Chef Brie LLC of any changes due allergies/dislikes/schedules before future meals are prepared.",
+    "I understand that I am responsible for notifying Chef Brie LLC of any changes due to allergies/dislikes/schedules before future meals are prepared.",
   pickupScheduling:
     "Meal pickup/delivery dates and times may vary from week to week and will be communicated and confirmed in advance.",
   payment:

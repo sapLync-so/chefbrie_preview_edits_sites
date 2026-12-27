@@ -1,12 +1,43 @@
-import { ImageCarousel } from "@/components/ImageCarousel";
+import Image from "next/image";
 import { Reveal } from "@/components/motion/Reveal";
 import { PageShell } from "@/components/PageShell";
-import { ServiceCta } from "@/components/ServiceCta";
 import { InquiryDialog } from "@/components/InquiryDialog";
-import { FocalCoverImage } from "@/components/FocalCoverImage";
-import { supperClubGallerySlides } from "@/data/gallery";
-import { focalCoverStyle, focalForGalleryFile, heroSupperClubReelFocal } from "@/lib/media-focal-points";
+import { focalCoverStyle, heroSupperClubReelFocal } from "@/lib/media-focal-points";
 import type { Metadata } from "next";
+
+const artistFields = [
+  { id: "artistName", label: "Artist name", required: true },
+  { id: "medium", label: "Medium", required: true, placeholder: "Painting, photography, music…" },
+  { id: "location", label: "Location", required: true },
+  { id: "contact", label: "Contact info (email / phone)", required: true },
+  {
+    id: "socialMedia",
+    label: "Social media handles",
+    required: true,
+    placeholder: "@instagram, TikTok, portfolio URL…",
+  },
+  {
+    id: "whyJoin",
+    label: "Why do you want to join?",
+    type: "textarea" as const,
+    required: true,
+    rows: 4,
+  },
+];
+
+const quoteFields = [
+  { id: "name", label: "Your name", required: true },
+  { id: "email", label: "Email", type: "email" as const, required: true },
+  { id: "phone", label: "Phone", type: "tel" as const },
+  {
+    id: "details",
+    label: "Tell us about your experience",
+    type: "textarea" as const,
+    required: true,
+    rows: 5,
+    placeholder: "Date idea, guest count, venue preferences, dietary needs…",
+  },
+];
 
 export const metadata: Metadata = {
   title: "Brie's Supper Club | Chef Brie",
@@ -43,63 +74,38 @@ export default function SupperClubPage() {
             <p className="mt-4 max-w-xl font-sans text-lg font-light text-ink/80">
               Multiple courses. A breathtaking venue. People, plates, and atmosphere woven into one unforgettable evening.
             </p>
-            <InquiryDialog
-              triggerLabel="Artist application"
-              triggerVariant="default"
-              triggerClassName="mt-8"
-              title="Artist application"
-              description="Apply to showcase your work at an upcoming Brie's Supper Club evening."
-              formType="supper-club-artist"
-              fields={[
-                { id: "artistName", label: "Artist name", required: true },
-                { id: "medium", label: "Medium", required: true, placeholder: "Painting, photography, music…" },
-                { id: "location", label: "Location", required: true },
-                { id: "contact", label: "Contact info (email / phone)", required: true },
-                {
-                  id: "whyJoin",
-                  label: "Why do you want to join?",
-                  type: "textarea",
-                  required: true,
-                  rows: 4,
-                },
-              ]}
-            />
+            <div className="mt-8 flex flex-wrap gap-4">
+              <InquiryDialog
+                triggerLabel="Artist application"
+                triggerVariant="default"
+                title="Artist application"
+                description="Apply to showcase your work at an upcoming Brie's Supper Club evening."
+                formType="supper-club-artist"
+                fields={artistFields}
+              />
+              <InquiryDialog
+                triggerLabel="Request a quote"
+                triggerVariant="outline"
+                title="Request a quote"
+                description="Interested in booking a chef-curated supper club experience? Tell Chef Brie about your vision."
+                formType="supper-club-quote"
+                fields={quoteFields}
+              />
+            </div>
           </Reveal>
         </div>
-      </section>
-
-      <section className="relative bg-bg-muted px-5 py-20" aria-labelledby="supper-club-gallery-heading">
-        <div className="mx-auto max-w-6xl">
-          <Reveal className="mb-10 max-w-xl">
-            <h2 id="supper-club-gallery-heading" className="text-3xl font-light">
-              Evenings in <span className="italic text-gold">motion</span>
-            </h2>
-            <p className="mt-3 font-sans text-sm text-ink/60">
-              A wider, cinematic gallery — swipe or use arrow keys. Auto-advance pauses on hover and respects reduced
-              motion.
-            </p>
-          </Reveal>
-          <Reveal delay={0.08}>
-            <ImageCarousel
-              slides={supperClubGallerySlides}
-              autoAdvanceMs={6000}
-              ariaLabel="Supper club experience photos"
-              cinematic
-            />
-          </Reveal>
-        </div>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-bg to-transparent" />
       </section>
 
       <article className="mx-auto max-w-3xl px-5 py-20">
         <Reveal>
-          <div className="relative mb-12 aspect-[21/9] overflow-hidden rounded-lg border border-border shadow-soft">
-            <FocalCoverImage
-              src="/images/chef-brie-gallery/IMG_4453.jpg"
-              alt="Shared table at a Chef Brie supper club evening"
+          <div className="relative mb-12 aspect-[4/3] overflow-hidden rounded-lg border border-border shadow-soft md:aspect-[16/10]">
+            <Image
+              src="/images/supper-club-plated-food.jpeg"
+              alt="Chef Brie plating braised short ribs and potato gratin for a supper club service"
               fill
-              sizes="768px"
-              focal={focalForGalleryFile("IMG_4453.jpg")}
+              sizes="(max-width: 768px) 100vw, 768px"
+              className="object-cover object-center"
+              priority
             />
           </div>
           <div className="space-y-6 font-sans text-base font-light leading-relaxed text-ink/75">
@@ -113,11 +119,10 @@ export default function SupperClubPage() {
               table feels part of something larger than dinner.
             </p>
             <p>
-              Follow along on social for upcoming dates and venues. When seats open, they go quickly — reserve your
-              place through the inquiry form and note &ldquo;Supper Club&rdquo; so Brie can share the next experience with you.
+              Follow along on social for upcoming dates and venues. When seats open, they go quickly — reach out for
+              artist applications or private experience quotes using the buttons above.
             </p>
           </div>
-          <ServiceCta service="tasting-popup" primaryLabel="Artist application" inquiryMode="artist" />
         </Reveal>
       </article>
     </PageShell>

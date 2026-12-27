@@ -42,7 +42,7 @@ function buildPayload(
   values: Record<string, string>,
   honeypot: string
 ): ContactSubmitPayload | null {
-  if (formType === "micro-catering-quote") {
+  if (formType === "micro-catering-quote" || formType === "supper-club-quote") {
     return {
       formType,
       company_website: honeypot,
@@ -60,6 +60,7 @@ function buildPayload(
       medium: values.medium?.trim() ?? "",
       location: values.location?.trim() ?? "",
       contact: values.contact?.trim() ?? "",
+      socialMedia: values.socialMedia?.trim() || undefined,
       whyJoin: values.whyJoin?.trim() ?? "",
     };
   }

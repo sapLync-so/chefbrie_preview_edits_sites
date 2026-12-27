@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 
 export function MobileBookBar() {
   const pathname = usePathname();
-  const bookHref = pathname === "/" ? "/demo/book" : "/demo/book";
+  const bookHref = pathname === "/" ? "#contact" : "/#contact";
 
   return (
     <div
