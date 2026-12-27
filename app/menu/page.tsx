@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Menu | Chef Brie",
-  description: "Weekly meal prep menus and catering menu — Chef Brie, Langhorne PA & Princeton NJ.",
+  description: "2027 catering and brunch menus for micro-catering and events — Chef Brie, NJ & PA.",
 };
 
 export default function MenuPage() {

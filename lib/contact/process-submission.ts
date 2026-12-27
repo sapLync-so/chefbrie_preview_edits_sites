@@ -38,7 +38,9 @@ export async function processContactSubmission(
 
   const signatureReference =
     supabaseResult.signaturePath ??
-    (submission.formType === "meal-prep-booking" ? "captured in email" : "");
+    (submission.formType === "meal-prep-booking" || submission.formType === "meal-prep-intake"
+      ? "captured in email"
+      : "");
 
   const emailResult = await sendContactEmail(cfg, submission);
   if (!emailResult.ok && emailResult.error !== "Email not configured") {

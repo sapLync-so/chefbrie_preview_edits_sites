@@ -11,6 +11,16 @@ export type InquiryPayload = {
 
 export type ContactSubmitPayload =
   | {
+      formType: "meal-prep-intake";
+      company_website?: string;
+      clientName: string;
+      emailPhone: string;
+      dietaryRestrictions: string;
+      acknowledgmentName: string;
+      signatureDate: string;
+      signatureDataUrl: string;
+    }
+  | {
       formType: "meal-prep-booking";
       company_website?: string;
       clientName: string;
@@ -52,6 +62,14 @@ export type ContactSubmitPayload =
       details: string;
     }
   | {
+      formType: "supper-club-quote";
+      company_website?: string;
+      name: string;
+      email: string;
+      phone?: string;
+      details: string;
+    }
+  | {
       formType: "supper-club-artist";
       company_website?: string;
       artistName: string;
@@ -59,6 +77,7 @@ export type ContactSubmitPayload =
       location: string;
       contact: string;
       whyJoin: string;
+      socialMedia?: string;
     }
   | {
       formType: "contact";
@@ -68,6 +87,7 @@ export type ContactSubmitPayload =
       phone?: string;
       service?: string;
       message: string;
+      referralSource?: string;
     }
   | {
       formType: "general-booking";
@@ -85,6 +105,25 @@ export function buildMailtoUrl({ subject, body }: InquiryPayload): string {
 }
 
 export function buildMailtoFromContact(payload: ContactSubmitPayload): InquiryPayload {
+  if (payload.formType === "meal-prep-intake") {
+    return {
+      subject: `Meal prep intake — ${payload.clientName}`,
+      body: [
+        "Meal Prep Intake Form",
+        "",
+        `Client: ${payload.clientName}`,
+        `Email/Phone: ${payload.emailPhone}`,
+        "",
+        "Food Allergies & Dietary Restrictions:",
+        payload.dietaryRestrictions,
+        "",
+        `Acknowledgment name: ${payload.acknowledgmentName}`,
+        `Signature date: ${payload.signatureDate}`,
+        "(Signature captured in form submission)",
+      ].join("\n"),
+      formType: payload.formType,
+    };
+  }
   if (payload.formType === "meal-prep-booking") {
     const weeks = payload.selectedWeeks
       .map((w) => {
@@ -140,6 +179,15 @@ export function buildMailtoFromContact(payload: ContactSubmitPayload): InquiryPa
       formType: payload.formType,
     };
   }
+  if (payload.formType === "supper-club-quote") {
+    return {
+      subject: "Supper Club experience quote request",
+      body: [`Name: ${payload.name}`, `Email: ${payload.email}`, payload.phone ?? "", payload.details]
+        .filter(Boolean)
+        .join("\n"),
+      formType: payload.formType,
+    };
+  }
   if (payload.formType === "contact") {
     return {
       subject: `Website contact — ${payload.name}`,
@@ -148,6 +196,7 @@ export function buildMailtoFromContact(payload: ContactSubmitPayload): InquiryPa
         `Email: ${payload.email}`,
         payload.phone ?? "",
         payload.service ? `Service: ${payload.service}` : "",
+        payload.referralSource ? `How they heard about us: ${payload.referralSource}` : "",
         "",
         payload.message,
       ]
@@ -178,8 +227,11 @@ export function buildMailtoFromContact(payload: ContactSubmitPayload): InquiryPa
       `Medium: ${payload.medium}`,
       `Location: ${payload.location}`,
       `Contact: ${payload.contact}`,
+      payload.socialMedia ? `Social media: ${payload.socialMedia}` : "",
       payload.whyJoin,
-    ].join("\n"),
+    ]
+      .filter(Boolean)
+      .join("\n"),
     formType: payload.formType,
   };
 }

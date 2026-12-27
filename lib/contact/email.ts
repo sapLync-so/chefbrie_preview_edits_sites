@@ -6,18 +6,26 @@ import type { ContactRuntimeConfig } from "@/lib/contact/env";
 
 function subjectFor(submission: ContactSubmission): string {
   switch (submission.formType) {
+    case "meal-prep-intake":
+      return `Meal prep intake — ${submission.clientName}`;
     case "meal-prep-booking":
       return `Meal prep booking — ${submission.clientName}`;
     case "meal-prep-custom-menu":
       return `Meal prep — custom menu request — ${submission.name}`;
     case "micro-catering-quote":
       return `Micro-Catering quote request — ${submission.name}`;
+    case "supper-club-quote":
+      return `Supper Club experience quote — ${submission.name}`;
     case "supper-club-artist":
       return `Supper Club artist application — ${submission.artistName}`;
     case "contact":
       return `Website contact — ${submission.name}`;
     case "general-booking":
       return `Booking request — ${submission.name}`;
+    default: {
+      const _exhaustive: never = submission;
+      return _exhaustive;
+    }
   }
 }
 
@@ -33,14 +41,20 @@ function submitterReplyTo(submission: ContactSubmission): string | undefined {
   switch (submission.formType) {
     case "contact":
     case "micro-catering-quote":
+    case "supper-club-quote":
     case "meal-prep-custom-menu":
       return submission.email;
+    case "meal-prep-intake":
     case "meal-prep-booking":
       return extractReplyTo(submission.emailPhone);
     case "general-booking":
       return extractReplyTo(submission.emailPhone);
     case "supper-club-artist":
       return extractReplyTo(submission.contact);
+    default: {
+      const _exhaustive: never = submission;
+      return _exhaustive;
+    }
   }
 }
 
@@ -52,8 +66,33 @@ function joinPlainBody(header: string[], lines: string[]): string {
   return [...header, ...lines].join("\n");
 }
 
+function intakePlainLines(submission: {
+  clientName: string;
+  emailPhone: string;
+  dietaryRestrictions: string;
+  acknowledgmentName: string;
+  signatureDate: string;
+}): string[] {
+  return [
+    `Client: ${submission.clientName}`,
+    `Email/Phone: ${submission.emailPhone}`,
+    "",
+    "Allergies & dietary:",
+    submission.dietaryRestrictions,
+    "",
+    `Acknowledgment name: ${submission.acknowledgmentName}`,
+    `Signature date: ${submission.signatureDate}`,
+    "",
+    "Signature PNG attached.",
+  ];
+}
+
 function plainTextBody(submission: ContactSubmission): string {
   const header = plainTextHeader(submission);
+
+  if (submission.formType === "meal-prep-intake") {
+    return joinPlainBody(header, intakePlainLines(submission));
+  }
 
   if (submission.formType === "meal-prep-booking") {
     return joinPlainBody(header, [
@@ -98,7 +137,7 @@ function plainTextBody(submission: ContactSubmission): string {
     ]);
   }
 
-  if (submission.formType === "micro-catering-quote") {
+  if (submission.formType === "micro-catering-quote" || submission.formType === "supper-club-quote") {
     return joinPlainBody(header, [
       `Name: ${submission.name}`,
       `Email: ${submission.email}`,
@@ -114,6 +153,7 @@ function plainTextBody(submission: ContactSubmission): string {
       `Email: ${submission.email}`,
       ...(submission.phone ? [`Phone: ${submission.phone}`] : []),
       ...(submission.service ? [`Service: ${submission.service}`] : []),
+      ...(submission.referralSource ? [`How they heard about us: ${submission.referralSource}`] : []),
       "",
       submission.message,
     ]);
@@ -129,14 +169,20 @@ function plainTextBody(submission: ContactSubmission): string {
     ]);
   }
 
-  return joinPlainBody(header, [
-    `Artist: ${submission.artistName}`,
-    `Medium: ${submission.medium}`,
-    `Location: ${submission.location}`,
-    `Contact: ${submission.contact}`,
-    "",
-    submission.whyJoin,
-  ]);
+  if (submission.formType === "supper-club-artist") {
+    return joinPlainBody(header, [
+      `Artist: ${submission.artistName}`,
+      `Medium: ${submission.medium}`,
+      `Location: ${submission.location}`,
+      `Contact: ${submission.contact}`,
+      ...(submission.socialMedia ? [`Social media: ${submission.socialMedia}`] : []),
+      "",
+      submission.whyJoin,
+    ]);
+  }
+
+  const _exhaustive: never = submission;
+  return _exhaustive;
 }
 
 function htmlBody(submission: ContactSubmission): string {
@@ -146,6 +192,14 @@ function htmlBody(submission: ContactSubmission): string {
   const gold = "#c9a96e";
   const wrap = (title: string, body: string) =>
     `<div style="font-family:Georgia,serif;background:#0d0d0d;color:#f5f0e8;padding:24px;max-width:640px"><p style="color:${gold};letter-spacing:0.2em;text-transform:uppercase;font-size:11px">Chef Brie</p><h1 style="font-weight:300;font-size:22px">${esc(title)}</h1><div style="font-family:system-ui,sans-serif;font-size:14px;line-height:1.6;color:#f5f0e8cc">${body}</div></div>`;
+
+  if (submission.formType === "meal-prep-intake") {
+    const lines = intakePlainLines(submission).map((line) => esc(line));
+    return wrap(
+      subjectFor(submission),
+      `<p><strong>Client:</strong> ${esc(submission.clientName)}<br/><strong>Contact:</strong> ${esc(submission.emailPhone)}</p><p><strong>Dietary:</strong><br/>${esc(submission.dietaryRestrictions)}</p><p><strong>Acknowledgment:</strong> ${esc(submission.acknowledgmentName)} · ${esc(submission.signatureDate)}</p><p>${lines.join("<br/>")}</p>`
+    );
+  }
 
   if (submission.formType === "meal-prep-booking") {
     const weeks = submission.selectedWeeks
@@ -176,7 +230,7 @@ function htmlBody(submission: ContactSubmission): string {
     );
   }
 
-  if (submission.formType === "micro-catering-quote") {
+  if (submission.formType === "micro-catering-quote" || submission.formType === "supper-club-quote") {
     return wrap(
       subjectFor(submission),
       `<p><strong>${esc(submission.name)}</strong><br/>${esc(submission.email)}${submission.phone ? `<br/>${esc(submission.phone)}` : ""}</p><p>${esc(submission.details)}</p>`
@@ -186,7 +240,7 @@ function htmlBody(submission: ContactSubmission): string {
   if (submission.formType === "contact") {
     return wrap(
       subjectFor(submission),
-      `<p><strong>${esc(submission.name)}</strong><br/>${esc(submission.email)}${submission.phone ? `<br/>${esc(submission.phone)}` : ""}${submission.service ? `<br/>Service: ${esc(submission.service)}` : ""}</p><p>${esc(submission.message)}</p>`
+      `<p><strong>${esc(submission.name)}</strong><br/>${esc(submission.email)}${submission.phone ? `<br/>${esc(submission.phone)}` : ""}${submission.service ? `<br/>Service: ${esc(submission.service)}` : ""}${submission.referralSource ? `<br/>How they heard about us: ${esc(submission.referralSource)}` : ""}</p><p>${esc(submission.message)}</p>`
     );
   }
 
@@ -197,10 +251,15 @@ function htmlBody(submission: ContactSubmission): string {
     );
   }
 
-  return wrap(
-    subjectFor(submission),
-    `<p><strong>${esc(submission.artistName)}</strong> · ${esc(submission.medium)} · ${esc(submission.location)}</p><p>${esc(submission.contact)}</p><p>${esc(submission.whyJoin)}</p>`
-  );
+  if (submission.formType === "supper-club-artist") {
+    return wrap(
+      subjectFor(submission),
+      `<p><strong>${esc(submission.artistName)}</strong> · ${esc(submission.medium)} · ${esc(submission.location)}</p><p>${esc(submission.contact)}</p>${submission.socialMedia ? `<p>Social media: ${esc(submission.socialMedia)}</p>` : ""}<p>${esc(submission.whyJoin)}</p>`
+    );
+  }
+
+  const _exhaustive: never = submission;
+  return _exhaustive;
 }
 
 export async function sendContactEmail(
@@ -213,7 +272,7 @@ export async function sendContactEmail(
 
   const resend = new Resend(cfg.resendApiKey);
   const attachments =
-    submission.formType === "meal-prep-booking"
+    submission.formType === "meal-prep-booking" || submission.formType === "meal-prep-intake"
       ? [
           {
             filename: `signature-${submission.clientName.replace(/[^a-z0-9-_]/gi, "_")}.png`,

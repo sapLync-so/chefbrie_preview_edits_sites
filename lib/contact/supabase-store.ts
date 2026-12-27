@@ -17,6 +17,21 @@ function submissionRow(submission: ContactSubmission, signaturePath: string | nu
     raw_json: submission,
   };
 
+  if (submission.formType === "meal-prep-intake") {
+    return {
+      ...base,
+      name: submission.clientName,
+      email_phone: submission.emailPhone,
+      allergies_dietary: submission.dietaryRestrictions,
+      acknowledgment_name: submission.acknowledgmentName,
+      signature_date: submission.signatureDate,
+      weeks_picked: null,
+      subtotal: null,
+      payment_note: "Hotplate ordering",
+      message: null,
+    };
+  }
+
   if (submission.formType === "meal-prep-booking") {
     return {
       ...base,
@@ -47,7 +62,7 @@ function submissionRow(submission: ContactSubmission, signaturePath: string | nu
     };
   }
 
-  if (submission.formType === "micro-catering-quote") {
+  if (submission.formType === "micro-catering-quote" || submission.formType === "supper-club-quote") {
     return {
       ...base,
       name: submission.name,
@@ -124,7 +139,7 @@ export async function storeSubmissionInSupabase(
 
   let signaturePath: string | null = null;
 
-  if (submission.formType === "meal-prep-booking") {
+  if (submission.formType === "meal-prep-booking" || submission.formType === "meal-prep-intake") {
     const id = crypto.randomUUID();
     signaturePath = `meal-prep/${id}.png`;
     const buffer = parseSignatureBuffer(submission.signatureDataUrl);
